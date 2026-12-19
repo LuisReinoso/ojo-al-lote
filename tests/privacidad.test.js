@@ -3,12 +3,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { CAPAS, soloCamposPermitidos } from '../sitio/js/consultas.js';
+import { CAPAS, consultar, soloCamposPermitidos } from '../sitio/js/consultas.js';
 
 const RAIZ = new URL('../sitio/', import.meta.url).pathname;
 
 // Palabras que no deben aparecer en el código del sitio.
-const PALABRAS_PERSONALES = ['propietario', 'cedula'];
+const PALABRAS_PERSONALES = ['propietario', 'cedula', 'ruc', 'telefono', 'direccion', 'correo', 'email'];
 const sinTildes = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 // Únicos servicios que el sitio puede consultar. Cualquier otra capa falla la prueba.
@@ -53,9 +53,11 @@ test('el código del sitio no menciona datos personales', () => {
   for (const ruta of archivos(RAIZ)) {
     const texto = sinTildes(readFileSync(ruta, 'utf8').toLowerCase());
     // Se permite la frase del aviso de privacidad que dice que NO se muestra la cédula.
-    const sinAviso = texto.replace('no consultamos ni mostramos el nombre ni la cedula del dueno', '');
+    // y la "dirección IP" o "dirección base" del aviso de privacidad, que no son domicilios.
+    const sinAviso = texto.replace('no consultamos ni mostramos el nombre ni la cedula del dueno', '')
+      .replace(/direccion (ip|base)/g, '');
     for (const p of PALABRAS_PERSONALES) {
-      assert.ok(!sinAviso.includes(p), `${ruta} menciona "${p}"`);
+      assert.ok(!new RegExp(`\\b${p}`).test(sinAviso), `${ruta} menciona "${p}"`);
     }
   }
 });
@@ -82,5 +84,48 @@ test('el sitio no usa cookies ni almacenamiento local', () => {
   for (const ruta of archivos(RAIZ)) {
     const texto = readFileSync(ruta, 'utf8');
     assert.doesNotMatch(texto, /document\.cookie|localStorage|sessionStorage|indexedDB/, ruta);
+  }
+});
+
+test('ningún campo pedido parece un dato de persona', () => {
+  const personal = /nom|name|ced|ruc|tel|dir|propiet|due|titular|contrib|mail|correo|ident/i;
+  for (const [clave, capa] of Object.entries(CAPAS)) {
+    for (const c of capa.campos) assert.doesNotMatch(c, personal, `${clave}.${c}`);
+  }
+  for (const c of LISTA_BLANCA) assert.doesNotMatch(c, personal, c);
+});
+
+test('la lista blanca no se puede pisar con parámetros', async () => {
+  let cuerpo;
+  const fetchImpl = async (_url, opciones) => { cuerpo = opciones.body; return { ok: true, json: async () => ({ features: [] }) }; };
+  await consultar(CAPAS.predios, { where: 'predio = 1', outFields: '*' }, { fetchImpl });
+  assert.equal(cuerpo.get('outFields'), CAPAS.predios.campos.join(','));
+});
+
+// Toda URL escrita en el código: o es un servicio que el sitio consulta, o es un
+// enlace que la persona decide abrir. Cualquier otra (un fetch o una capa nueva
+// hacia un CDN o una analítica) falla aquí.
+const CARGAS = ['https://geoquito.quito.gob.ec/server/rest/services', 'https://tile.openstreetmap.org/'];
+const ENLACES = new Set([
+  'https://pam.quito.gob.ec/mdmq_web_irm/irm/buscarPredio.jsf',
+  'https://www.openstreetmap.org/copyright',
+  'https://habitat.quito.gob.ec/wp-content/uploads/2025/07/ORD-003-2024-PMDOT-PUGS.pdf',
+  'https://www.sot.gob.ec/wp-content/uploads/2024/11/8.-Ley-Organica-de-Ordenamiento-Territorial-Uso-y-Gestion-del-Suelo.pdf',
+  'https://www.tce.gob.ec/wp-content/uploads/2026/03/Codigo-Organico-de-Organizacion-Territorial-COOTAD.pdf',
+  'https://www.funcionjudicial.gob.ec/resources/pdf/COIP.pdf',
+]);
+
+test('el JavaScript solo contiene URLs conocidas', () => {
+  for (const ruta of archivos(RAIZ).filter((r) => r.endsWith('.js'))) {
+    const texto = readFileSync(ruta, 'utf8');
+    for (const [url] of texto.matchAll(/https?:\/\/[^'"`\s)]+/g)) {
+      assert.ok(CARGAS.some((c) => url.startsWith(c)) || ENLACES.has(url), `${ruta} contiene ${url}`);
+    }
+  }
+});
+
+test('solo consultas.js hace peticiones de red', () => {
+  for (const ruta of archivos(RAIZ).filter((r) => r.endsWith('.js') && !r.endsWith('consultas.js'))) {
+    assert.doesNotMatch(readFileSync(ruta, 'utf8'), /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|importScripts/, ruta);
   }
 });

@@ -144,7 +144,7 @@ function mostrar(r, areaAnunciada) {
     <div class="semaforo ${resultado.nivel}" tabindex="-1" id="semaforo">
       <h2><span aria-hidden="true">${ICONOS[resultado.nivel]}</span> ${esc(resultado.titulo)}</h2>
       <p>Predio ${esc(predio.numero)}, parroquia ${esc(predio.parroquia)}.${areaAnunciada ? ` Lote anunciado: ${fmt(areaAnunciada)} m².` : ''}</p>
-      <p class="muted">Datos del Municipio consultados el ${esc(fecha)}.${resultado.nivel === 'sin-alertas' ? ' Esto no es una garantía: confirme con el IRM.' : ''}</p>
+      <p class="muted">Datos del Municipio consultados el ${esc(fecha)}. Resultado orientativo: no reemplaza al IRM, a la Administración Zonal ni a un abogado, y no juzga a ninguna persona.${resultado.nivel === 'sin-alertas' ? ' Esto no es una garantía: confirme con el IRM.' : ''}</p>
     </div>
     ${alertas ? `<ul class="alertas">${alertas}</ul>` : ''}
     <h2>Datos del predio</h2>

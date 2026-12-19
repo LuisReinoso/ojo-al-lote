@@ -58,13 +58,14 @@ export const CAPAS_DE_RIESGO = ['movimientosEnMasa', 'inundaciones', 'subsidenci
 const SIMPLIFICACION_GRADOS = '0.00002';
 
 /** Consulta una capa. Usa POST para que las geometrías largas no rompan la URL. */
-async function consultar(capa, parametros, { fetchImpl = fetch, signal } = {}) {
+export async function consultar(capa, parametros, { fetchImpl = fetch, signal } = {}) {
+  // outFields va después de los parámetros: ningún llamador puede pisar la lista blanca.
   const cuerpo = new URLSearchParams({
     f: 'json',
-    outFields: capa.campos.join(','),
     returnGeometry: 'true',
     outSR: '4326',
     ...parametros,
+    outFields: capa.campos.join(','),
   });
   const r = await fetchImpl(`${capa.url}/query`, { method: 'POST', body: cuerpo, signal });
   if (!r.ok) throw new Error(`El servicio del Municipio respondió ${r.status}.`);
