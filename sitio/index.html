@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ojo al Lote: ¿le quieren vender un lote en Quito?</title>
+<meta name="description" content="Antes de pagar por un lote en Quito, compare lo que anuncian con lo que dice el Municipio: lote mínimo, tamaño del predio, riesgos y regularización.">
+<meta property="og:title" content="Ojo al Lote: ¿le quieren vender un lote en Quito?">
+<meta property="og:description" content="Compare el anuncio con los datos del Municipio antes de pagar. Gratis y sin guardar datos.">
+<meta name="theme-color" content="#1c5cab">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1.8 12C4.8 6.2 19.2 6.2 22.2 12C19.2 17.8 4.8 17.8 1.8 12Z' fill='none' stroke='%231c5cab' stroke-width='2.2'/%3E%3Ccircle cx='12' cy='12' r='4.3' fill='%23eb6834'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<main>
+
+<header class="marca">
+  <a class="marca-enlace" href="./" aria-label="Ojo al Lote: inicio">
+    <svg class="marca-logo" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M1.8 12C4.8 6.2 19.2 6.2 22.2 12C19.2 17.8 4.8 17.8 1.8 12Z" fill="none" stroke="var(--marca, #1c5cab)" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="12" cy="12" r="4.3" fill="#eb6834"/>
+      <rect x="10" y="10" width="4" height="4" fill="none" stroke="#fff" stroke-width="1.2"/>
+    </svg>
+    <span class="marca-nombre">Ojo al Lote</span>
+  </a>
+  <span class="marca-lema">Antes de pagar, compare con el Municipio</span>
+</header>
+
+<h1>¿Le quieren vender un lote en Quito?</h1>
+<p class="sub">Compare lo que anuncian con los datos del Municipio. Es gratis, no pide registro y no guarda datos.</p>
+
+<form id="formulario" class="formulario" novalidate>
+  <div class="fila">
+    <div class="campo">
+      <label for="predio">Número de predio</label>
+      <input id="predio" name="predio" inputmode="numeric" autocomplete="off" placeholder="Solo números" aria-describedby="ayuda-predio">
+      <p id="ayuda-predio" class="ayuda">Está en la carta del impuesto predial. Pídalo al vendedor.</p>
+    </div>
+    <div class="campo">
+      <label for="area">Área que anuncian (m²)</label>
+      <input id="area" name="area" inputmode="decimal" autocomplete="off" placeholder="Ejemplo: 200" aria-describedby="ayuda-area">
+      <p id="ayuda-area" class="ayuda">El tamaño del lote que le ofrecen.</p>
+    </div>
+  </div>
+  <p class="o">o, si no tiene el número, toque el lote en el mapa</p>
+  <div id="mapa" role="region" aria-label="Mapa de Quito. Toque un lote para revisarlo."></div>
+  <p id="punto-elegido" class="muted" aria-live="polite"></p>
+  <div><button id="revisar" type="submit">Revisar el lote</button></div>
+  <p id="error" class="error" role="alert"></p>
+</form>
+
+<p id="estado" class="estado" aria-live="polite"></p>
+<section id="resultado" aria-live="polite" hidden></section>
+
+<h2>Antes de pagar, pida estos documentos</h2>
+<ol class="pasos">
+  <li><b>El IRM</b> (Informe de Regulación Metropolitana). Es el documento oficial. Sáquelo en línea en <a href="https://pam.quito.gob.ec/mdmq_web_irm/irm/buscarPredio.jsf">pam.quito.gob.ec</a> con el número de predio.</li>
+  <li><b>La autorización de fraccionamiento</b>, si le venden una parte de un terreno más grande. La emite el Municipio. Los notarios y registradores la exigen para escriturar la división.</li>
+  <li><b>El certificado de gravámenes</b> del Registro de la Propiedad. Dice quién es el dueño y si hay hipotecas o prohibiciones.</li>
+  <li><b>No pague una reserva</b> antes de tener estos documentos.</li>
+</ol>
+
+<h2>Qué dice la ley</h2>
+<ul>
+  <li>El lote mínimo es el área más pequeña en la que se puede dividir un lote. Hay una tolerancia del 10 % (PUGS de Quito, Ord. 003-2024, art. 146).</li>
+  <li>Los notarios y registradores exigen la autorización municipal para escriturar un fraccionamiento (COOTAD, art. 472).</li>
+  <li>Comercializar lotes en fraccionamientos sin permisos es una infracción grave (LOOTUGS, art. 113, núm. 2).</li>
+  <li>El Código Penal sanciona ofrecer lotes sin autorización de fraccionamiento y recibir dinero del público (COIP, art. 201).</li>
+</ul>
+<p class="muted">Textos y enlaces en el <a href="https://github.com/LuisReinoso/ojo-al-lote/blob/main/docs/marco-legal.md">marco legal</a>.</p>
+
+<div class="aviso">
+  <b>Esta herramienta es orientativa.</b> Muestra datos públicos del Municipio de Quito. No reemplaza al IRM, a la Administración Zonal ni a un abogado. No juzga a ninguna persona ni empresa.
+</div>
+
+<footer class="pie">
+  Ojo al Lote · herramienta libre (licencia MIT) ·
+  <a href="privacidad.html">Privacidad</a> ·
+  <a href="https://github.com/LuisReinoso/ojo-al-lote">Código</a> ·
+  <a href="https://github.com/LuisReinoso/ojo-al-lote/blob/main/docs/metodologia.md">Metodología</a><br>
+  Datos: Plan de Uso y Gestión del Suelo 2024 y catastro del Municipio del Distrito Metropolitano de Quito, consultados en vivo.
+</footer>
+
+</main>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

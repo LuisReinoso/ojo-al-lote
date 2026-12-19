@@ -1,0 +1,14 @@
+{
+  "name": "ojo-al-lote",
+  "version": "0.1.0",
+  "description": "Antes de pagar por un lote en Quito, compare lo que anuncian con lo que dice el Municipio. Datos abiertos del PUGS 2024 y del catastro.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/",
+    "verificar": "node scripts/verificar-en-vivo.js",
+    "servir": "python3 -m http.server 8777 --directory sitio"
+  },
+  "engines": { "node": ">=20" }
+}
