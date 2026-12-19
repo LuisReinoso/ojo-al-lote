@@ -4,7 +4,7 @@ name: Publicar sitio
 on:
   push:
     branches: [main]
-    paths: ["sitio/**", "tests/**", ".github/workflows/pages.yml"]
+    paths: ["sitio/**", "tests/**", "cuidadatos.toml", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -24,10 +24,16 @@ jobs:
       url: ${{ steps.despliegue.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - run: npm test
+      # Si la revisión de datos personales falla, el sitio no se publica.
+      - uses: LuisReinoso/cuidadatos@v0.1.0
+        with:
+          argumentos: --historial
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
